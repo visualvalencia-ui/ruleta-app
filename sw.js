@@ -1,54 +1,58 @@
-const CACHE_NAME = 'ruleta-v83';
+const CACHE_NAME = 'ruleta-v84';
 const ASSETS = [
+  './',
   './index.html',
-  './manifest.json',
-  './logo.png',
-  './icon.svg',
-  './icon-180.png',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-maskable-512.png'
+  './styles.css?v=84',
+  './app.js?v=84',
+  './manifest.json?v=84',
+  './logo.png?v=84',
+  './icon.svg?v=84',
+  './icon-180.png?v=84',
+  './icon-192.png?v=84',
+  './icon-512.png?v=84',
+  './icon-maskable-512.png?v=84'
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.all(
-        ASSETS.map((url) =>
-          fetch(url, { cache: 'no-store' }).then((res) => cache.put(url, res))
-        )
-      )
-    )
-  );
   self.skipWaiting();
+  e.waitUntil(
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await Promise.all(ASSETS.map(async (url) => {
+        try {
+          const res = await fetch(url, { cache: 'no-cache' });
+          if (res && res.ok) await cache.put(url, res);
+        } catch (_) {}
+      }));
+    })
+  );
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(
-      keys.map((k) => {
-        if (k !== CACHE_NAME) return caches.delete(k);
-      })
-    ))
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.mode === 'navigate' || e.request.destination === 'document') {
-    e.respondWith(
-      fetch(e.request, { cache: 'no-store' })
-        .then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
-          return response;
-        })
-        .catch(() => caches.match(e.request, { ignoreSearch: true }))
-    );
-    return;
-  }
-
+  if (e.request.method !== 'GET') return;
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((cached) => cached || fetch(e.request))
+    fetch(e.request)
+      .then((res) => {
+        if (res && res.ok && e.request.url.startsWith(self.location.origin)) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
+        }
+        return res;
+      })
+      .catch(async () => {
+        const cached = await caches.match(e.request, { ignoreSearch: true });
+        if (cached) return cached;
+        if (e.request.mode === 'navigate') {
+          return caches.match('./index.html', { ignoreSearch: true });
+        }
+        return Response.error();
+      })
   );
 });
