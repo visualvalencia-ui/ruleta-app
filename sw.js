@@ -1,16 +1,16 @@
-const CACHE_NAME = 'ruleta-v87';
+const CACHE_NAME = 'ruleta-v88';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=87',
-  './app.js?v=87',
-  './manifest.json?v=87',
-  './logo.png?v=87',
-  './icon.svg?v=87',
-  './icon-180.png?v=87',
-  './icon-192.png?v=87',
-  './icon-512.png?v=87',
-  './icon-maskable-512.png?v=87'
+  './styles.css?v=88',
+  './app.js?v=88',
+  './manifest.json?v=88',
+  './logo.png?v=88',
+  './icon.svg?v=88',
+  './icon-180.png?v=88',
+  './icon-192.png?v=88',
+  './icon-512.png?v=88',
+  './icon-maskable-512.png?v=88'
 ];
 
 self.addEventListener('install', (e) => {
