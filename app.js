@@ -452,7 +452,7 @@ function handleMultiplayerMessage(data) {
       currentScreen: 'screen-setup',
       p1: 'Persona 1',
       p2: 'Persona 2',
-      hours: 0.25,
+      hours: 2,
       noAlcohol: false,
       demoMode: false,
       demoSpinsLeft: 0,
@@ -463,8 +463,8 @@ function handleMultiplayerMessage(data) {
       roomUnlocked: false,
       daresCompleted: 0,
       phaseDaresCount: { 1: 0, 2: 0, 3: 0, 4: 0 },
-      daresPerPhase: { 1: 3, 2: 3, 3: 2, 4: 2 },
-      totalDaresToExit: 10,
+      daresPerPhase: { 1: 10, 2: 10, 3: 8, 4: 8 },
+      totalDaresToExit: 36,
       currentPhase: 1,
       currentSpinner: 1, // 1 = Jugador 1, 2 = Jugador 2
       isSpinning: false,
@@ -510,15 +510,18 @@ function handleMultiplayerMessage(data) {
 
     // Calculate progression pace based on duration
     function updateProgressionPace() {
-      if (state.hours === 1) {
-        state.daresPerPhase = { 1: 2, 2: 2, 3: 1, 4: 1 };
-        state.totalDaresToExit = 6;
-      } else if (state.hours === 2) {
-        state.daresPerPhase = { 1: 3, 2: 2, 3: 2, 4: 1 };
+      if (state.hours <= 0.5) {
+        state.daresPerPhase = { 1: 2, 2: 2, 3: 2, 4: 2 };
         state.totalDaresToExit = 8;
+      } else if (state.hours === 1) {
+        state.daresPerPhase = { 1: 6, 2: 6, 3: 4, 4: 4 };
+        state.totalDaresToExit = 20;
+      } else if (state.hours === 2) {
+        state.daresPerPhase = { 1: 10, 2: 10, 3: 8, 4: 8 };
+        state.totalDaresToExit = 36;
       } else {
-        state.daresPerPhase = { 1: 3, 2: 3, 3: 2, 4: 2 };
-        state.totalDaresToExit = 10;
+        state.daresPerPhase = { 1: 12, 2: 12, 3: 10, 4: 10 };
+        state.totalDaresToExit = 44;
       }
       updateTrackerUI();
     }
@@ -559,16 +562,12 @@ function handleMultiplayerMessage(data) {
         if (modalIcon) modalIcon.innerText = '🔓';
       }
 
-      const isN4 = state.currentPhase >= 4;
-      const n4Spins = Math.min(15, state.n4SpinsCount || 0);
-      const pct = isN4
-        ? (state.roomUnlocked ? 100 : Math.min(100, Math.round((n4Spins / 15) * 100)))
-        : Math.min(100, Math.round((state.daresCompleted / state.totalDaresToExit) * 100));
+      const curTarget = (state.daresPerPhase && state.daresPerPhase[state.currentPhase]) || 8;
+      const curDone = Math.min(curTarget, (state.phaseDaresCount && state.phaseDaresCount[state.currentPhase]) || 0);
+      const pct = Math.min(100, Math.round((curDone / curTarget) * 100));
       if (fill) fill.style.width = Math.max(12, pct) + '%';
       if (counter) {
-        counter.innerText = isN4
-          ? (state.roomUnlocked ? `Ruletazos ${n4Spins}/15 🔓` : `Ruletazos ${n4Spins}/15`)
-          : `Retos ${state.daresCompleted}/${state.totalDaresToExit}`;
+        counter.innerText = `Turnos ${curDone}/${curTarget}`;
       }
       if (typeof syncRoomLockUI === 'function') syncRoomLockUI();
       updateTurnBannerUI();
@@ -814,7 +813,8 @@ function handleMultiplayerMessage(data) {
         state._exprInterludeShown = true;
         showExprInterludePrompt();
       }
-      if (!mp.active && state.currentPhase >= 4 && !state.roomUnlocked && (state.n4SpinsCount || 0) >= 6) {
+      const _n4Target = (state.daresPerPhase && state.daresPerPhase[4]) || 8;
+      if (!mp.active && state.currentPhase >= 4 && !state.roomUnlocked && ((state.phaseDaresCount && state.phaseDaresCount[4]) || 0) >= _n4Target) {
         showPrivateAlert();
         return;
       }
@@ -832,7 +832,7 @@ function handleMultiplayerMessage(data) {
     const canvas = document.getElementById('wheel-canvas');
     const hubLogoImg = new Image();
     hubLogoImg.onload = () => { if (typeof drawWheel === 'function') drawWheel(state.currentAngle || 0, wheelPhysics.highlightIdx ?? -1); };
-    hubLogoImg.src = 'logo.png?v=90';
+    hubLogoImg.src = 'logo.png?v=91';
     const ctx = canvas.getContext('2d');
 
     function getSlices() {
@@ -2186,15 +2186,15 @@ function handleMultiplayerMessage(data) {
         state.generatedInviteUrl = data.generatedInviteUrl || '';
         state.p1 = cleanName(data.p1, 'Jugador 1');
         state.p2 = cleanName(data.p2, 'Jugador 2');
-        state.hours = data.hours || 3;
+        state.hours = data.hours || 2;
         state.spinsCount = data.spinsCount || 0;
         state.n4SpinsCount = data.n4SpinsCount || 0;
         state.flagHitsCount = data.flagHitsCount || 0;
         state.daresCompleted = data.daresCompleted || 0;
         state.phaseDaresCount = data.phaseDaresCount || { 1: 0, 2: 0, 3: 0, 4: 0 };
-        state.daresPerPhase = data.daresPerPhase || { 1: 3, 2: 3, 3: 2, 4: 2 };
+        state.daresPerPhase = data.daresPerPhase || { 1: 10, 2: 10, 3: 8, 4: 8 };
         state.lastCheckinSpin = data.lastCheckinSpin || 0;
-        state.totalDaresToExit = data.totalDaresToExit || 10;
+        state.totalDaresToExit = data.totalDaresToExit || 36;
         state.currentPhase = data.currentPhase || 1;
         state.currentSpinner = data.currentSpinner || 1;
         state.isLevelLocked = (data.isLevelLocked !== undefined) ? data.isLevelLocked : true;
@@ -2437,7 +2437,8 @@ function handleMultiplayerMessage(data) {
         return;
       }
 
-      // Modo Bar (Niveles 1 al 3 en mesa)
+      // Modo Bar (Niveles 1 al 4 en mesa)
+      updateProgressionPace();
       state.currentPhase = 1;
       state.isLevelLocked = false;
       state.currentSpinner = Math.random() < 0.5 ? 1 : 2;
