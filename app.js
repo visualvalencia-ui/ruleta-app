@@ -832,7 +832,7 @@ function handleMultiplayerMessage(data) {
     const canvas = document.getElementById('wheel-canvas');
     const hubLogoImg = new Image();
     hubLogoImg.onload = () => { if (typeof drawWheel === 'function') drawWheel(state.currentAngle || 0, wheelPhysics.highlightIdx ?? -1); };
-    hubLogoImg.src = 'logo.png?v=91';
+    hubLogoImg.src = 'logo.png?v=92';
     const ctx = canvas.getContext('2d');
 
     function getSlices() {
@@ -2298,7 +2298,7 @@ function handleMultiplayerMessage(data) {
       try { if (state.revealTimeout) clearTimeout(state.revealTimeout); state.revealTimeout = null; } catch (_) {}
       state.isSpinning = false;
       state.demoMode = false;
-      document.querySelectorAll('.modal-backdrop.open, .modal-overlay.open, .modal.open').forEach(m => m.classList.remove('open'));
+      document.querySelectorAll('.modal-backdrop.open:not(#modal-age-gate), .modal-overlay.open, .modal.open').forEach(m => m.classList.remove('open'));
       state.gameStarted = false;
       state.roomUnlocked = false;
       state.gameMode = 'bar';
@@ -5223,11 +5223,50 @@ function handleMultiplayerMessage(data) {
       modal?.addEventListener('click', (e) => { if (e.target === modal) closeHowTo(); });
       try {
         const seen = localStorage.getItem('rulet_howto_seen_v1');
+        const ageOk = localStorage.getItem('rulet_age_verified_v1');
         const tvParam = new URLSearchParams(window.location.search).get('tv');
-        if (!seen && !tvParam && state.currentScreen === 'screen-setup') {
+        if (ageOk && !seen && !tvParam && state.currentScreen === 'screen-setup') {
           setTimeout(() => { if (state.currentScreen === 'screen-setup' && !localStorage.getItem('rulet_howto_seen_v1')) modal?.classList.add('open'); }, 1650);
         }
       } catch (_) {}
+    })();
+
+    (function initAgeGate() {
+      const gate = document.getElementById('modal-age-gate');
+      if (!gate) return;
+      const tvParam = new URLSearchParams(window.location.search).get('tv');
+      if (tvParam) return;
+      let verified = false;
+      try { verified = localStorage.getItem('rulet_age_verified_v1') === '1'; } catch (_) {}
+      if (!verified) {
+        setTimeout(() => {
+          try { if (localStorage.getItem('rulet_age_verified_v1') === '1') return; } catch (_) {}
+          gate.classList.add('open');
+        }, 1220);
+      }
+      document.getElementById('btn-age-accept')?.addEventListener('click', () => {
+        try { localStorage.setItem('rulet_age_verified_v1', '1'); } catch (_) {}
+        gate.classList.remove('open');
+        sound.init();
+        sound.playSuccess();
+        try {
+          if (!localStorage.getItem('rulet_howto_seen_v1') && state.currentScreen === 'screen-setup') {
+            setTimeout(() => { document.getElementById('modal-howto')?.classList.add('open'); }, 350);
+          }
+        } catch (_) {}
+      });
+      document.getElementById('btn-age-exit')?.addEventListener('click', () => {
+        const actions = document.getElementById('age-gate-actions');
+        const blocked = document.getElementById('age-gate-blocked');
+        if (actions) actions.style.display = 'none';
+        if (blocked) blocked.style.display = 'block';
+      });
+      document.getElementById('btn-age-back')?.addEventListener('click', () => {
+        const actions = document.getElementById('age-gate-actions');
+        const blocked = document.getElementById('age-gate-blocked');
+        if (actions) actions.style.display = 'flex';
+        if (blocked) blocked.style.display = 'none';
+      });
     })();
 
   
@@ -5245,7 +5284,7 @@ function handleMultiplayerMessage(data) {
       }
     };
     window.addEventListener('popstate', () => {
-      const openModal = document.querySelector('.modal-backdrop.open, .modal-overlay.open, .modal.open');
+      const openModal = document.querySelector('.modal-backdrop.open:not(#modal-age-gate), .modal-overlay.open, .modal.open');
       if (openModal) { openModal.classList.remove('open'); return; }
       if (state.gameStarted && state.currentScreen !== 'screen-wheel' && state.currentScreen !== 'screen-setup') {
         _origShowScreen('screen-wheel');

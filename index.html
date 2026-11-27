@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <title>RULÉT · El Juego de la Cita</title>
-  <link rel="manifest" href="manifest.json?v=91">
+  <link rel="manifest" href="manifest.json?v=92">
   <meta name="theme-color" content="#0D0D10">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=91">
-  <link rel="icon" type="image/svg+xml" href="icon.svg?v=91">
-  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=91">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=92">
+  <link rel="icon" type="image/svg+xml" href="icon.svg?v=92">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=92">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=91">
+  <link rel="stylesheet" href="styles.css?v=92">
   <style id="splash-style">
     #rulet-splash {
       position: fixed; inset: 0; z-index: 9999;
@@ -49,7 +49,7 @@
 </head>
 <body>
   <div id="rulet-splash" aria-label="RULÉT · El Juego de la Cita">
-    <img class="splash-emblem" src="logo.png?v=91" width="142" height="142" alt="RULÉT">
+    <img class="splash-emblem" src="logo.png?v=92" width="142" height="142" alt="RULÉT">
     <div class="splash-wordmark" aria-hidden="true">RUL<span class="rulet-e">E<span class="rulet-accent"></span></span>T</div>
     <p class="splash-tagline">EL JUEGO DE LA CITA</p>
   </div>
@@ -67,7 +67,7 @@
 <!-- Top Header -->
   <header>
     <div class="brand">
-      <div class="brand-icon"><img class="brand-emblem-svg" src="logo.png?v=91" width="32" height="32" alt=""></div>
+      <div class="brand-icon"><img class="brand-emblem-svg" src="logo.png?v=92" width="32" height="32" alt=""></div>
       <div class="brand-title" aria-label="RULÉT">RUL<span class="rulet-e">E<span class="rulet-accent" aria-hidden="true"></span></span>T</div>
     </div>
     <div class="header-actions">
@@ -107,7 +107,7 @@
     <!-- SCREEN 0: SETUP / WELCOME -->
     <div class="screen active" id="screen-setup">
       <div class="setup-hero-brand">
-        <img class="setup-brand-emblem" src="logo.png?v=91" width="68" height="68" alt="RULÉT">
+        <img class="setup-brand-emblem" src="logo.png?v=92" width="68" height="68" alt="RULÉT">
         <h1 class="setup-wordmark" aria-label="RULÉT">RUL<span class="rulet-e">E<span class="rulet-accent" aria-hidden="true"></span></span>T</h1>
         <p class="setup-tagline">EL JUEGO DE LA CITA</p>
       </div>
@@ -1060,6 +1060,36 @@
   </div>
 
 
+  
+  <div class="modal-backdrop" id="modal-age-gate" role="dialog" aria-modal="true" aria-labelledby="age-gate-title" style="z-index: 9998;">
+    <div class="modal-sheet" style="text-align: center;">
+      <div style="display:inline-block; padding:5px 12px; border-radius:999px; background:rgba(216,27,69,0.16); border:1px solid rgba(216,27,69,0.45); color:#FF8DA1; font-size:11.5px; font-weight:800; letter-spacing:0.8px; margin-bottom:10px;">
+        🔞 +18 · ACUERDO MUTUO
+      </div>
+      <h3 id="age-gate-title" style="margin: 0 0 10px 0; font-size: 21px; color: #FFFFFF;">Antes de empezar</h3>
+      <p id="age-gate-desc" style="color: #C8CAD8; font-size: 14px; line-height: 1.5; margin: 0 0 18px 0;">
+        <b>RULÉT</b> es un juego interactivo solo para <b>mayores de 18 años</b>. Todas las preguntas y retos son voluntarios, por mutuo acuerdo y pueden cambiarse o saltarse en cualquier momento.<br><br>
+        <span style="font-size: 12.5px; color: #9CA0B0;">Privacidad: no guardamos nombres, respuestas ni fotos en servidores.</span>
+      </p>
+      <div id="age-gate-actions" style="display: flex; flex-direction: column; gap: 10px;">
+        <button type="button" class="btn-primary" id="btn-age-accept" style="min-height: 48px; font-size: 14.5px; font-weight: 800;">
+          ✓ Sí, ambos somos +18 y jugamos por acuerdo
+        </button>
+        <button type="button" class="btn-outline" id="btn-age-exit" style="min-height: 44px; font-size: 13px; color: #9CA0B0;">
+          Salir (Soy menor de 18)
+        </button>
+      </div>
+      <div id="age-gate-blocked" style="display: none; padding: 12px 0;">
+        <p style="color: #FF8DA1; font-size: 14px; font-weight: 700; margin: 0 0 14px 0;">
+          🔒 Acceso restringido únicamente a mayores de 18 años.
+        </p>
+        <button type="button" class="btn-outline" id="btn-age-back" style="min-height: 44px; width: 100%; font-size: 13px;">
+          Volver
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="modal-demo-complete" role="dialog" aria-modal="true" aria-labelledby="demo-complete-title">
     <div class="modal-sheet" style="text-align: center;">
       <div style="font-size: 36px; margin-bottom: 8px;">🎯</div>
@@ -1085,6 +1115,6 @@
   </div>
 
   </div>
-  <script src="app.js?v=91" defer></script>
+  <script src="app.js?v=92" defer></script>
 </body>
 </html>
